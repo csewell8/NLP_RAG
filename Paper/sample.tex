@@ -1,41 +1,24 @@
 \documentclass[twoside,11pt]{article}
 
 \usepackage{blindtext}
-
-% Any additional packages needed should be included after jmlr2e.
-% Note that jmlr2e.sty includes epsfig, amssymb, natbib and graphicx,
-% and defines many common macros, such as 'proof' and 'example'.
-%
-% It also sets the bibliographystyle to plainnat; for more information on
-% natbib citation styles, see the natbib documentation, a copy of which
-% is archived at http://www.jmlr.org/format/natbib.pdf
-
-% Available options for package jmlr2e are:
-%
-%   - abbrvbib : use abbrvnat for the bibliography style
-%   - nohyperref : do not load the hyperref package
-%   - preprint : remove JMLR specific information from the template,
-%         useful for example for posting to preprint servers.
-%
-% Example of using the package with custom options:
-%
-% \usepackage[abbrvbib, preprint]{jmlr2e}
+\usepackage{booktabs}   % clean tables
+\usepackage{tikz}       % pipeline figure
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{listings}   % short prompt / code listings
 
 \usepackage{jmlr2e}
 
-% Definitions of handy macros can go here
-
+% ---- Macros ---------------------------------------------------------------
 \newcommand{\dataset}{{\cal D}}
 \newcommand{\fracpartial}[2]{\frac{\partial #1}{\partial  #2}}
-
-% Heading arguments are {volume}{year}{pages}{date submitted}{date published}{paper id}{author-full-names}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}   % delete before submission
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
 
 \usepackage{lastpage}
 % \jmlrheading{23}{2022}{1-\pageref{LastPage}}{1/21; Revised 5/22}{9/22}{21-0000}{Author One and Author Two}
 
-% Short headings should be running head and authors last names
-
-\ShortHeadings{Modern Implementation of Retrieval-Augmented Generation}{Cameron Sewell}
+\ShortHeadings{Modern Implementation of Retrieval-Augmented Generation}{Sewell}
 \firstpageno{1}
 
 \begin{document}
@@ -47,15 +30,27 @@
 
 \maketitle
 
-\begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
-
-
+% =============================================================================
+\begin{abstract}
+% ~150--200 words. Write LAST. Suggested 5-sentence structure:
+%  (1) Problem: LLMs have static parametric knowledge; RAG fixes this, but
+%      building one seems out of reach for individuals.
+%  (2) What we did: end-to-end RAG on commodity/free hardware using PyTerrier,
+%      ir_datasets, Ollama (Llama 3.2), LangChain.
+%  (3) Retrieval findings: BM25/DPH/PL2 and pipeline operators compared on
+%      ANTIQUE, ArguAna, WikIR, Vaswani.
+%  (4) QA findings: SQuAD 2.0 EM/F1 with vs. without retrieved context,
+%      effect of cutoff depth (5 vs. 20) and prompt wording.
+%  (5) Takeaway: retrieval helps (EM 12.7 -> 28.0), but depth and prompt trade
+%      answerable vs. unanswerable performance.
+\todo{write abstract}
 \end{abstract}
 
 \begin{keywords}
-  Information retrieval, RAG
+  Information retrieval, retrieval-augmented generation, BM25, PyTerrier, question answering
 \end{keywords}
 
+% =============================================================================
 \section{Introduction}
 The AI boom over the last decade has produced Large Language Model (LLM) products that are incorporated into the daily lives of many people 
 across the world for everyday tasks. Where the task of finding information about a topic or the answer to a question used to be handled by prompting a 
@@ -70,22 +65,54 @@ the individual components of the system would allow for a deeper understanding o
 of a RAG system using open source software and datasets that are feasibly accessible for individuals that pursue to develop their own RAG systems on local hardware. 
 We examine components for acquiring datasets for retrieval pipeline reference and evaluation, retriever model pipeline instantiation, hosting
 of local LLM models compatible with reasonably accessible hardware, and frameworks that would allow for simple deployment for basic question-and-answering tasks. 
-We then evaluate the both the effectiveness of our retrieval pipelines to rank documents, and our RAG system's ability to accurately respond to prompts given a context 
+We then evaluate both the effectiveness of our retrieval pipelines to rank documents and our RAG system's ability to accurately respond to prompts given a context 
 from a retrieved set of documents.
 
+\emph{Contributions}
+* Developed a reproducible open-source RAG system that can be run in a Google Colab instance with GPU
+* Evaluated a collection of retriever models and pipelines on a set of document collections via IR Datasets
+* Evaluated RAG system with SQuAD2.0 and BeerQA and evaluated ablation of retrieval cutoff, prompt tuning, and context deprivation.
 
+% =============================================================================
 \section{Background}
 
 \subsection{Information Retrieval}
 Algorithm development for information retrieval has spanned back decades with the goal of acquiring a set of relevant document (or document parts) that are relevant to a queried 
-topic \cite{mcgill1983introduction} using TF-IDF weighting and token vector embeddings. Reliable methodologies such as BM25 Okapi
+topic \citep{mcgill1983introduction} using TF-IDF weighting and token vector embeddings. Probabilistic methodologies such as Okapi BM25 and its extensions have been widely used for reliable and fast ranking of document 
+relevance based on TF-IDF and document length normalization in information retrieval tasks \citep{jones2000probabilistic, whissell2011improving}. Another effective means of document relevance weighting comes from weighting
+tokens on their divergence from randomness (DFR) \citep{amati2002probabilistic}, focusing around the 2-Poisson model for determining how much weight to place on a document with relation to rare terms when compared to other 
+in-corpus documents, leading to methodologies such as PL2 and DPH \citep{amati2006frequentist}. Extending upon document retrieval, Sequential Dependence Models (SDM) \citep{metzler2005markov} apply query-to-query reorganization 
+to improve retriever model ranking by allocating higher importance on adjacent terms within documents. Query and documents can also be compared through numeric embedding spaces, where tokens are mapped into vector spaces such
+document relevance is derived through similarity functions such as cosine similarity \citep{karpukhin2020dense}.
+% - Vector space model / TF-IDF (Sparck Jones 1972; Salton & Buckley 1988)
+% - Probabilistic models: BM25 Okapi (Robertson & Zaragoza 2009)
+% - Divergence from randomness: PL2, DPH (Amati & van Rijsbergen 2002)
+% - Term-dependence models: Sequential Dependence Model (Metzler & Croft 2005)
+% - One sentence on dense retrieval (DPR; Karpukhin et al. 2020) as the road not taken here.
+% NOTE: your current text ends mid-sentence at "such as BM25 Okapi".
+\todo{finish paragraph}
 
 \subsection{Large Language Models}
+% - Transformer LMs, instruction-tuned chat models; Llama 3 family
+% - Limits: static knowledge cutoff, hallucination (Ji et al. 2023)
+% - Why a small (3B) local model: hardware accessibility; quantized serving via Ollama.
 
 \subsection{Retrieval-Augmented Generation}
+% - Lewis et al. 2020; Gao et al. 2023 survey
+% - Retrieve-then-read pattern; role of top-$k$ depth and prompt construction
+% - Failure modes: irrelevant context, context-length overload, over-/under-abstention.
 
 \subsection{Evaluation Datasets}
+% Short paragraph per dataset (or a table: name, domain, #docs, #queries, qrel scale):
+%  - ANTIQUE (non-factoid QA, graded 1--4 qrels; you binarize at rel=2)
+%  - ArguAna (NanoBEIR subset; counter-argument retrieval; binary qrels)
+%  - WikIR en1k (Wikipedia, graded 0--2 qrels; test + training splits)
+%  - Vaswani (small classic scientific-abstract collection)
+%  - DPR Wikipedia passages (psgs\_w100) as retrieval corpus for RAG
+%  - SQuAD 2.0 dev (11{,}873 questions; 5{,}928 answerable / 5{,}945 unanswerable)
+\todo{fill in corpus statistics}
 
+% =============================================================================
 \section{Methodology}
 To construct our RAG system we leverage multiple open source software and frameworks that can be seamlessly integrated. We start by leveraging PyTerrier \cite{}, an open source frameworks
 capable of constructing retrieval pipelines, corpus indexing, and retrieval evaluation. The PyTerrier framework includes modules for BM25 retrievers, PL2 retrievers, DPH retrievers, and Query-to-Query
@@ -93,27 +120,168 @@ rewriters for pipeline construction. PyTerrier also includes pipeline operators,
 models sequentially, chain models in parallel, weight model scoring, and provide retrieval cutoffs among other functionality. PyTerrier also allows for the construction and execution of retrieval evaluation
 through the means of integration with IR-Datasets vast selection of retrieval evaluation datasets. We utilize IR-Datasets database for its document sets that vary in query-response domain, as well as its train
 and test datasets with preconstructed queries and associated relevancy ranked documents for each dataset.
+\todo{paste existing PyTerrier paragraph, add \texttt{\textbackslash cite\{macdonald2020pyterrier\}} and ir\_datasets citation}
 
+\subsection{System Overview}
+% Figure 1: architecture diagram (below). One paragraph walking left to right.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[node distance=14mm, box/.style={draw, rounded corners, minimum height=9mm, align=center, font=\small}, >=Stealth]
+  \node[box] (q) {Query};
+  \node[box, right=of q] (r) {PyTerrier\\Retriever\\(BM25 @ $5$)};
+  \node[box, right=of r] (p) {Prompt\\Template};
+  \node[box, right=of p] (l) {Llama 3.2\\(Ollama)};
+  \node[box, right=of l] (a) {Answer};
+  \node[box, below=8mm of r] (i) {Hugging Face\\DPR Wiki};
+  \draw[->] (q) -- (r); 
+  \draw[->] (r) -- (p); 
+  \draw[->] (p) -- (l); 
+  \draw[->] (l) -- (a);
+  \draw[->] (i) -- (r);
+  \draw[->] (q.north) -- ++(0,10mm) -| (p.north);
+\end{tikzpicture}
+\caption{Block visualization of the RAG system.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Corpus Acquisition and Indexing}
+% - Attempted: full English Wikipedia XML dump (aria2c); download rate-limited (HTTP 429),
+%   so parsing via mwparserfromhell/mwxml/WikiExtractor was prototyped but not used for final results.
+%   (Decide: mention briefly as a practical lesson, or drop.)
+% - Used: DPR 100-word Wikipedia passages (psgs_w100.tsv), 21{,}015{,}324 passages,
+%   indexed with PyTerrier IterDictIndexer (fields: docno/title/text; ``title. text'' concatenated).
+% - Index metadata sizes (docno 20, title 256, text 2048); 8 threads.
+% - Smaller IR collections indexed via irds: datasets; blocks=True needed for SDM.
+
+\subsection{Retrieval Pipelines}
+% Describe each pipeline in a table (name, PyTerrier expression, rationale):
+%   DPH, BM25, PL2 (single-stage);  DPH >> BM25 (rerank);  (DPH % 50) >> BM25 (cutoff then rerank);
+%   SDM >> DPH (query rewriting);   BM25 % 5 (cutoff).
+% Mention significance testing: paired tests with Bonferroni correction, BM25 as baseline.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{ll}
+\toprule
+Name & PyTerrier expression \\
+\midrule
+DPH, BM25, PL2 & \texttt{pt.terrier.Retriever(index, wmodel=...)} \\
+DPH$\to$BM25 & \texttt{dph >> bm25} \\
+DPH@50$\to$BM25 & \texttt{dph \% 50 >> bm25} \\
+SDM$\to$DPH & \texttt{pt.rewrite.SDM() >> dph} \\
+BM25@5 & \texttt{bm25 \% 5} \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval pipelines compared.}
+\label{tab:pipelines}
+\end{table}
+
+\subsection{Generator and RAG Chain}
+% - Llama 3.2 served locally via Ollama; LangChain (langchain\_ollama.ChatOllama).
+% - Custom PyTerrierRetriever (LangChain BaseRetriever wrapper) $\rightarrow$ format\_docs $\rightarrow$ prompt $\rightarrow$ LLM $\rightarrow$ string parser (LCEL).
+% - Hardware/runtime: \todo{Colab GPU type, RAM}; decoding settings (defaults? temperature?).
+
+\subsection{Prompt Design}
+% Show the final prompt in an lstlisting; describe the 3 variants:
+%   (a) no-context baseline, (b) first prompt, (c) revised prompt (single most-confident answer, no "\textbackslash n").
+% "???" is the abstention token; explain how it maps to SQuAD 2.0 no-answer.
+\begin{lstlisting}
+Only respond with the exact answer to the question with as few words as
+possible. If there are multiple answers, only provide the most confident
+one. For unsure answers, respond with "???". Answer the question based
+only on the following context:
+{context}
+
+Question: {question}
+\end{lstlisting}
+
+\subsection{Evaluation Protocol}
+% Retrieval: nDCG@\{5..50\}, AP, RR, mean retrieval time (ir\_measures).
+%   State rel thresholds (ANTIQUE rel>=2; others rel>=1).
+% QA: official SQuAD 2.0 script: EM, F1, split into HasAns/NoAns; wall-clock latency per question.
+
+% =============================================================================
 \section{Experiments}
+% Setup details only; numbers go in Results.
+\subsection{Retrieval Experiments}
+% Which pipelines on which datasets, index settings (blocks for SDM, fields).
+\subsection{End-to-End QA Experiments}
+% Conditions (all on SQuAD 2.0 dev, 11{,}873 questions):
+%   1. No context
+%   2. Prompt 1, BM25 @5
+%   3. Prompt 2, BM25 @5
+%   4. Prompt 2, BM25 @20
+% (Also: \todo{planned/optional: reranking, other LLMs -- see Discussion})
 
-
-% \begin{figure}[!h]
-
-% \end{figure}
-
+% =============================================================================
 \section{Results}
 
+\subsection{Retrieval Effectiveness}
+% Table: nDCG@10 (and AP/RR) per pipeline per dataset; mark significant differences vs. BM25.
+% Values below are from the notebook outputs -- re-verify before submission.
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Pipeline & ANTIQUE & ArguAna & WikIR (test) & Vaswani \\
+\midrule
+DPH            & 0.433 & 0.414 & 0.341 & 0.435 \\
+BM25           & 0.510 & 0.466 & 0.361 & 0.447 \\
+PL2            & 0.489 & 0.471 & 0.357 & 0.425 \\
+DPH@50$\to$BM25@5& 0.505 & 0.466 & 0.361 & 0.448 \\
+BM25@5         & 0.368 & 0.436 & 0.324 & 0.358 \\
+\bottomrule
+\end{tabular}
+\caption{nDCG@10 for each retrieval pipeline. \todo{confirm column--dataset mapping; add significance markers}}
+\label{tab:retrieval}
+\end{table}
+
+\subsection{Question Answering with Retrieved Context}
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lrrrrrrr}
+\toprule
+Condition & EM & F1 & HasAns EM & HasAns F1 & NoAns EM & s/query \\
+\midrule
+No context            & 12.72 & 16.06 &  7.44 & 14.14 & 17.98 & 0.07 \\
+Prompt 1, top-5       & 28.01 & 33.86 & 29.18 & 40.89 & 26.85 & 0.58 \\
+Prompt 2, top-5       & 27.84 & 33.48 & 28.80 & 40.07 & 26.90 & 0.57 \\
+Prompt 1, top-20      & 23.17 & 29.27 & 30.52 & 42.74 & 15.85 & 1.14 \\
+\bottomrule
+\end{tabular}
+\caption{SQuAD 2.0 dev results (11{,}873 questions). \todo{confirm which prompt the top-20 run used}}
+\label{tab:qa}
+\end{table}
+
+\subsection{Efficiency}
+% Latency per query and total wall time (851 s vs. ~6.8k s vs. ~13.5k s); index size/build time.
+
+% =============================================================================
 \section{Discussion}
+% Suggested points (all supported by your numbers):
+%  - Retrieval roughly doubles EM over no-context (12.7 -> 28.0) even with a 3B model and lexical-only retrieval.
+%  - Depth trade-off: top-20 raises HasAns F1 (40.9 -> 42.7) but hurts NoAns accuracy (26.8 -> 15.8):
+%    more context -> model less willing to abstain. Net EM drops 28.0 -> 23.2.
+%  - Prompt wording had little effect (27.8 vs. 28.0 EM).
+%  - Latency scales roughly linearly with context length (0.07 -> 0.58 -> 1.14 s).
+%  - No-context NoAns EM (18.0) > HasAns EM (7.4): model often says ``???'' by default; discuss.
+%  - BM25 is a strong baseline; DPH/PL2 and reranking pipelines give no reliable gains (check significance).
+%  - SDM results: explain failure (positional blocks) once fixed.
+\subsection{Limitations}
+% - Small LLM; single model; lexical-only retrieval; SQuAD is extractive/Wikipedia (possible overlap with pretraining);
+%   EM is strict for generative answers; no human evaluation; DPR passages are a 2018 Wikipedia snapshot;
+%   single run, no variance across decoding seeds.
+\subsection{Future Work}
+% Dense/hybrid retrieval, neural rerankers, larger/other LLMs, query rewriting, citation/attribution, LLM-as-judge evaluation.
 
+% =============================================================================
 \section{Conclusion}
-
-
-
-
-\label{app:theorem}
-
+% 1 paragraph: what was built, headline numbers, practical takeaway for individuals.
 
 \vskip 0.2in
+% Optional: \section*{Acknowledgments}  and  \appendix with full prompts / extended tables / code link
+% (https://github.com/csewell8/NLP_RAG)
 \bibliography{sample}
 
 \end{document}

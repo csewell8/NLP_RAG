@@ -4,45 +4,45 @@ The top-level auxiliary file: sample.aux
 The style file: plainnat.bst
 Database file #1: sample.bib
 Warning--I didn't find a database entry for ""
-You've used 1 entry,
+You've used 7 entries,
             2773 wiz_defined-function locations,
-            596 strings with 4924 characters,
-and the built_in function-call counts, 331 in all, are:
-= -- 26
-> -- 10
-< -- 1
-+ -- 4
-- -- 3
-* -- 17
-:= -- 59
-add.period$ -- 3
-call.type$ -- 1
-change.case$ -- 4
-chr.to.int$ -- 1
-cite$ -- 2
-duplicate$ -- 19
-empty$ -- 31
-format.name$ -- 4
-if$ -- 63
+            640 strings with 6276 characters,
+and the built_in function-call counts, 3714 in all, are:
+= -- 344
+> -- 188
+< -- 8
++ -- 64
+- -- 57
+* -- 278
+:= -- 542
+add.period$ -- 22
+call.type$ -- 7
+change.case$ -- 40
+chr.to.int$ -- 7
+cite$ -- 14
+duplicate$ -- 177
+empty$ -- 312
+format.name$ -- 70
+if$ -- 802
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 1
-newline$ -- 13
-num.names$ -- 4
-pop$ -- 9
+missing$ -- 7
+newline$ -- 43
+num.names$ -- 28
+pop$ -- 85
 preamble$ -- 1
-purify$ -- 3
+purify$ -- 33
 quote$ -- 0
-skip$ -- 14
+skip$ -- 147
 stack$ -- 0
-substring$ -- 2
-swap$ -- 1
-text.length$ -- 0
+substring$ -- 185
+swap$ -- 37
+text.length$ -- 3
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 11
+type$ -- 77
 warning$ -- 0
-while$ -- 3
+while$ -- 36
 width$ -- 0
-write$ -- 19
+write$ -- 98
 (There was 1 warning)

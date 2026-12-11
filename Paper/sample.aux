@@ -3,23 +3,54 @@
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \bibstyle{plainnat}
-\citation{mcgill1983introduction}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{mcgill1983introduction}
+\citation{jones2000probabilistic,whissell2011improving}
+\citation{amati2002probabilistic}
+\citation{amati2006frequentist}
+\citation{metzler2005markov}
+\citation{karpukhin2020dense}
 \citation{}
-\bibdata{sample}
-\bibcite{mcgill1983introduction}{{1}{1983}{{McGill}}{{}}}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Background}{2}{section.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Information Retrieval}{2}{subsection.2.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Large Language Models}{2}{subsection.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Retrieval-Augmented Generation}{2}{subsection.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Evaluation Datasets}{2}{subsection.2.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{2}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{2}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Results}{2}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{2}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{2}{section.7}\protected@file@percent }
-\newlabel{app:theorem}{{7}{2}{}{section.7}{}}
-\newlabel{LastPage}{{7}{2}{}{page.2}{}}
-\gdef\lastpage@lastpage{2}
-\gdef\lastpage@lastpageHy{2}
-\gdef \@abspage@last{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}System Overview}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Block visualization of the RAG system.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:overview}{{1}{3}{Block visualization of the RAG system}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Corpus Acquisition and Indexing}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Retrieval Pipelines}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Retrieval pipelines compared.}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:pipelines}{{1}{3}{Retrieval pipelines compared}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Generator and RAG Chain}{3}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Prompt Design}{3}{subsection.3.5}\protected@file@percent }
+\bibdata{sample}
+\bibcite{amati2006frequentist}{{1}{2006}{{Amati}}{{}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Evaluation Protocol}{4}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{4}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Retrieval Experiments}{4}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}End-to-End QA Experiments}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Results}{4}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Retrieval Effectiveness}{4}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces nDCG@10 for each retrieval pipeline. \textcolor {red}{[TODO: confirm column--dataset mapping; add significance markers]}}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:retrieval}{{2}{4}{nDCG@10 for each retrieval pipeline. \todo {confirm column--dataset mapping; add significance markers}}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Question Answering with Retrieved Context}{4}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces SQuAD 2.0 dev results (11{,}873 questions). \textcolor {red}{[TODO: confirm which prompt the top-20 run used]}}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:qa}{{3}{4}{SQuAD 2.0 dev results (11{,}873 questions). \todo {confirm which prompt the top-20 run used}}{table.3}{}}
+\bibcite{amati2002probabilistic}{{2}{2002}{{Amati and Van~Rijsbergen}}{{}}}
+\bibcite{jones2000probabilistic}{{3}{2000}{{Jones et~al.}}{{Jones, Walker, and Robertson}}}
+\bibcite{karpukhin2020dense}{{4}{2020}{{Karpukhin et~al.}}{{Karpukhin, Oguz, Min, Lewis, Wu, Edunov, Chen, and Yih}}}
+\bibcite{mcgill1983introduction}{{5}{1983}{{McGill}}{{}}}
+\bibcite{metzler2005markov}{{6}{2005}{{Metzler and Croft}}{{}}}
+\bibcite{whissell2011improving}{{7}{2011}{{Whissell and Clarke}}{{}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Efficiency}{5}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{5}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Limitations}{5}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Future Work}{5}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{5}{section.7}\protected@file@percent }
+\newlabel{LastPage}{{7}{5}{}{page.5}{}}
+\gdef\lastpage@lastpage{5}
+\gdef\lastpage@lastpageHy{5}
+\gdef \@abspage@last{5}
