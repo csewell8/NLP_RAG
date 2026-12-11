@@ -5,10 +5,9 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Wan et~al.(2017)Wan, Zhang, and He]{wan:17}
-Zhiqiang Wan, Yazhou Zhang, and Haibo He.
-\newblock Variational autoencoder based synthetic data generation for imbalanced learning.
-\newblock In \emph{2017 IEEE Symposium Series on Computational Intelligence (SSCI)}, pages 1--7, 2017.
-\newblock \doi{10.1109/SSCI.2017.8285168}.
+\bibitem[McGill(1983)]{mcgill1983introduction}
+MJ~McGill.
+\newblock Introduction to modern information retrieval mcgraw-hill.
+\newblock \emph{New York}, 1983.
 
 \end{thebibliography}

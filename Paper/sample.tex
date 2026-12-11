@@ -35,12 +35,12 @@
 
 % Short headings should be running head and authors last names
 
-\ShortHeadings{Full-Dataset Over-sampling and Majority-Class Under-sampling Fusion in Unbalanced Datasets}{Cameron Sewell}
+\ShortHeadings{Modern Implementation of Retrieval-Augmented Generation}{Cameron Sewell}
 \firstpageno{1}
 
 \begin{document}
 
-\title{Research Proposal: Full-Dataset Over-sampling and Majority-Class Under-sampling Fusion in Unbalanced Datasets}
+\title{Research Project: Modern Implementation of Retrieval-Augmented Generation}
 
 \author{\name Cameron Sewell \email csewell7@jh.edu \\
        \addr Johns Hopkins University}
@@ -48,116 +48,64 @@
 \maketitle
 
 \begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
-Dataset imbalance is a common issue seen in real world scenarios that affect the abilities of machine learning models to properly understand underlying principles 
-about specific data classes. Finding ways to effectively address data imbalance is an ongoing and active field, where many methodologies have been developed to 
-balance datasets in a way that promotes effective classifier training. This paper proposes a new methodology for correcting data imbalance by over-sampling both 
-minority and majority classes with Variational Auto-encoders, while simultaneously under-sampling on the majority dataset to remove noise. The proposed approach 
-to the research puts our method against preexisting methodologies on multiple datasets to determine statistical significance between a classifier’s ability to 
-classify the balanced data. Prior studies are discussed to determine feasible means of conducting these experiments along with what methods have been attempted 
-historically.
+
+
 \end{abstract}
 
 \begin{keywords}
-  Data imbalance, Variational Auto-encoder, under-sampling, over-sampling
+  Information retrieval, RAG
 \end{keywords}
 
 \section{Introduction}
-In past years, the dilemma of imbalanced datasets has been a problem area of high interest due to its negative impacts on model learning. Due to the prevalence of 
-unbalanced datasets in important fields, techniques have been developed to address data with disproportionate class representation. One method, over-sampling, involves 
-increasing the sample representation of a minority class to have a similar proportion of samples as the majority class. This can be done by repeatedly replicating 
-samples from the minority class or by generating synthetic samples representative of the minority class. Many methods of generating new minority class data samples 
-have been developed over recent years capable of balancing data of widely varying complexity, though the search for new methodologies for effectively balancing data 
-through generative models are still an active field. 
-An alternative method for data balancing is under-sampling, which aims to remove training samples from data sets majority class such that classes have proportionate 
-representation. The implementation of under-sampling can allow for noisy data to be removed, which has been shown to reduce overfitting.
+The AI boom over the last decade has produced Large Language Model (LLM) products that are incorporated into the daily lives of many people 
+across the world for everyday tasks. Where the task of finding information about a topic or the answer to a question used to be handled by prompting a 
+search engine on the web such as Google or Yahoo! and then sifting through their returned results, large corporations have developed LLMs capable of 
+directly responding to prompts with the exact information or answer that the user requested. What may not be apparent to most users of these models is that
+the models in isolation are not always capable of answering their questions, especially with the need to know information about events and topics that may
+have not existed until only recently. To allow models to have information about these new sets of information, retrieval-augmented generation (RAG) systems were 
+developed such that ever-changing external knowledge corpuses could be referenced without the need to update the parameterized knowledge stored within the models.
+With how dynamic the field of LLMs has been, and the perceived exponential growth in the quality of the models that large corporations are able to produce, the 
+task of constructing a RAG system as an individual may seem out of reach. Furthermore, understanding the intricacies of a RAG system through experimentation of 
+the individual components of the system would allow for a deeper understanding of the systems as a whole. In this paper we explore the processes and implementation 
+of a RAG system using open source software and datasets that are feasibly accessible for individuals that pursue to develop their own RAG systems on local hardware. 
+We examine components for acquiring datasets for retrieval pipeline reference and evaluation, retriever model pipeline instantiation, hosting
+of local LLM models compatible with reasonably accessible hardware, and frameworks that would allow for simple deployment for basic question-and-answering tasks. 
+We then evaluate the both the effectiveness of our retrieval pipelines to rank documents, and our RAG system's ability to accurately respond to prompts given a context 
+from a retrieved set of documents.
 
 
-\section{Problem Statement}
-Of the popularized techniques for addressing data imbalance, one of the most promising methods for over-sampling, Variational Auto-encoder (VAE) synthetic data generation, 
-has proven to be a highly performant method of over-sampling \citep{wan:17}. One of the problems that we might see from the reliance on VAE synthetic data generation is 
-that certain biases and potential artifacts derived from the stochastic nature of VAEs would only manifest in the minority class training data, which could negatively 
-impact learning. Another consideration for unbalanced data sets is that natural noise will statistically be seen in higher abundance in the majority class when considering 
-a Gaussian prior. While methods for over-sampling and under-sampling have seen successes individually in allowing models to effectively learn unbalanced data sets, studies on 
-the fusion of the two methods in balancing class distributions have not been well explored. The tandem usage of over-sampling and under-sampling may seem contradictory on the 
-surface or rather result in a net-neutral impact on a datasets balancing, however, the order and application of these two methods may result in higher training and testing 
-performance than achievable when using the methods individually. This leads to the question of whether under-sampling and over-sampling can be used together on an unbalanced 
-dataset in such a way that invokes an improvement in classifier performance on the dataset. With this research, we seek to show statistical significance in classification 
-problem performance from over-sampling with VAE synthetic data generated for both the majority and minority classes as well as under-sampling on dataset majority class samples. 
-We aim to see if this method is competitive with state-of-the-art methods of addressing data imbalance, as well as what proportions of over-sampling and under-sampling yield 
-the best results across multiple benchmarks.
+\section{Background}
+
+\subsection{Information Retrieval}
+Algorithm development for information retrieval has spanned back decades with the goal of acquiring a set of relevant document (or document parts) that are relevant to a queried 
+topic \cite{mcgill1983introduction} using TF-IDF weighting and token vector embeddings. Reliable methodologies such as BM25 Okapi
+
+\subsection{Large Language Models}
+
+\subsection{Retrieval-Augmented Generation}
+
+\subsection{Evaluation Datasets}
+
+\section{Methodology}
+To construct our RAG system we leverage multiple open source software and frameworks that can be seamlessly integrated. We start by leveraging PyTerrier \cite{}, an open source frameworks
+capable of constructing retrieval pipelines, corpus indexing, and retrieval evaluation. The PyTerrier framework includes modules for BM25 retrievers, PL2 retrievers, DPH retrievers, and Query-to-Query
+rewriters for pipeline construction. PyTerrier also includes pipeline operators, which allow for the creation of complex retrieval pipelines through minimal lines of code. These include the ability to chain 
+models sequentially, chain models in parallel, weight model scoring, and provide retrieval cutoffs among other functionality. PyTerrier also allows for the construction and execution of retrieval evaluation
+through the means of integration with IR-Datasets vast selection of retrieval evaluation datasets. We utilize IR-Datasets database for its document sets that vary in query-response domain, as well as its train
+and test datasets with preconstructed queries and associated relevancy ranked documents for each dataset.
+
+\section{Experiments}
 
 
-\section{Proposed Approach}
-For an imbalanced binary class data set $X$, we can separate the data into two sets $X_{maj}$ and $X_{min}$.
-To apply the proposed data balancing technique to multiple problem domains as well as multiple distinct datasets, the following equations will be used to determine the number of samples to
-remove from the majority class as well as add to both classes:
-\begin{equation}
-n_{maj-und} = \lceil p_{und} * (|X_{maj}| - |X_{min}|) \rceil
-\end{equation}
-\begin{equation}
-n_{min-ov} = \lceil p_{ov} * (|X_{maj}| - |X_{min}|) \rceil
-\end{equation}
-\begin{equation}
-n_{maj-ov} = |X_{maj}| - |X_{min}| + n_{min-ov} + n_{maj-und}
-\end{equation}
-where $n_{maj-und}$ is the number sample to under-sample the majority class on, $n_{min-ov}$ is the number of samples to generate for the minority class, and $n_{maj-ov}$ is the number of 
-samples to generate for the majority class. The proportions that we use for under-sampling and over-sampling are such that $p_{und} \in [0,1]$ and $p_{ov} \in [0,1]$ for our experiments.
+% \begin{figure}[!h]
 
-We plan to apply the proposed technique on multiple datasets including MNIST, Iris, and other balanced open-source datasets such that a variety of data complexity is captured in our experiments.
-In the case that a data set has balanced classes, a specific class will be chosen at random to become the minority class. From the chosen minority class, a proportion of samples will be randomly 
-held aside so that to emulate data imbalance. This will allow for data imbalance to exist during VAE and classifier training but allow for a more comprehensive dataset for testing by using the 
-held aside samples. 
+% \end{figure}
 
-Our baseline will be the unmuted data set so to see the expected upper-bound performance of a classifier network on a dataset. We will use an unbalanced dataset with no balancing methods 
-applied as a lower bound baseline. On the imbalanced data set, we will then compare our methodology against other methodologies such as strict VAE synthetic data generation, Synthetic 
-Minority Over-sampling Technique (SMOTE) (and some of its recent improvements), the Neighbor Cleaning Rule (NCL), and over-sampling with state-of-the-art generative adversarial networks. 
-After data balancing techniques have applied to the unbalanced datasets training split, a classifier network will be trained on the data and tested.
-Metrics such as precision, recall, specificity, F1 score, and p-value will be captured for the experiments conducted. 
-Seeds will be selected at random and recorded for reproducibility for determining training-testing splits, generative network initializations, as well as classifier network initializations. 
+\section{Results}
 
+\section{Discussion}
 
-\begin{figure}[!h]
-  \centering
-  \includegraphics[scale=0.25]{unbalanced_data.png}
-  \includegraphics[scale=0.25]{undersampled_data.png}
-  \includegraphics[scale=0.25]{oversample_data.png}
-  \caption{Process of under-sampling on the majority class and over-sampling on data both classes to acheive equal proportions.}
-\end{figure}
-
-
-\section{Related Work}
-
-Prior research was done by \cite{haluska:22} in developing a benchmark suite of public datasets as well as datasets in the cybersecurity domain. These datasets were tested against 16 
-preprocessing methodologies that apply under-sampling, over-sampling, or both to determine how the different methodologies rank against each other on each dataset and to what degree. 
-Techniques such as Adaptive Synthetic Sampling (ADASYN), Synthetic Minority Over-sampling Technique (SMOTE), and SMOTE variants such as BorderlineSMOTE, SVMSmote, and KMeansSMOTE are 
-used to over-sample minority classes in these experiments, while methods such Tomek Links, Neighborhood Cleaning Rule (NCL), Cluster Centroids, and many forms of Nearest Neighbor 
-were used for under-sampling. The methods were compared after classification using area under partial ROC curve and runtime metrics, and it was found that over-sampling often outperforms
-under-sampling methods, SMOTE and its variants showed the strongest performance, and many of the used methods struggled to outperform baseline classification. These results reveal 
-the possibility of data balancing techniques having a negative impact on classification even when balancing data.
-
-The paper written by \cite{wan:17} presents the idea of using a VAE for generating synthetic data in imbalanced datasets. The authors test the VAE against other over-sampling generative 
-methods such as SMOTE, ADASYN, and SMOTE variations. Experiments use the MNIST dataset containing hand drawn numbers so that image classification can be conducted. The authors compare 
-metrics such as precision, recall, F1 score, G mean, and specific between the proposed method and the methods being compared to, as well as finding the p-score between the proposed
-methods evaluated metrics and ADASYN evaluated metrics to be significantly different. It is found that the proposed method outperforms all other methods on the standard MNIST dataset 
-but shows weaker performance on the MNIST dataset when the sampled learned by the VAE have been transformed in different ways. This may indicate that VAEs have trouble with learning 
-latent values for datasets that contain large amounts of complexity due to transformations, though this also shows that VAEs are still strong synthetic data generators for over-sampling 
-in many data imbalance scenarios.
-
-The proposed usage of Conditional Generative Adversarial Networks (CTGAN) is discussed in the research by \cite{dina:22} in the domain of cybersecurity. The authors compare the performance 
-of a suite of classifiers trained on datasets balanced by CTGAN, balanced by random over-sampling, and imbalanced datasets to determine the effects of the dataset balancing performance. 
-Computer network intrusion detection datasets were used to determine the data balancing methodologies effect on domain relevant data. The CTGAN works with complex data distributions using 
-variational Gaussian mixture models to identify modes for normalization and can be conditioned for generating specific data samples. This greatly assists with generating representative 
-samples for over-sampling minority classes in imbalanced datasets.
-
-Very relevant research conducted by \cite{junsomboon:17} investigated the fusion of over-sampling and under-sampling for imbalanced datasets. The authors apply their research to data in the 
-medical field, where data imbalance can be life threatening. The methodology introduced is the fusion of under-sampling via NCL and over-sampling with SMOTE. This research removed noisy data 
-from the majority class with under-sampling while over-sampling the minority class such that the two data subsets are closely balanced. The authors used imbalanced datasets, datasets balanced 
-by only applying under-sampling with NCL, datasets balanced by only applying over-sampling with SMOTE, and datasets balanced by applying both NCL and SMOTE. Each dataset was used to train a 
-Naive-Bayes classifier, a kNN classifier, and a sequential minimal optimization classifier. From the experiments, the authors found that datasets balanced by a fusion of under-sampling and 
-over-sampling resulted in classifier performance equal-to or better than the other tested methods in all cases but one. This shows the competitiveness of using over-sampling with under-sampling 
-for unbalanced datasets for classification tasks. 
-
-
+\section{Conclusion}
 
 
 
