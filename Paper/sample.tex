@@ -1,0 +1,171 @@
+\documentclass[twoside,11pt]{article}
+
+\usepackage{blindtext}
+
+% Any additional packages needed should be included after jmlr2e.
+% Note that jmlr2e.sty includes epsfig, amssymb, natbib and graphicx,
+% and defines many common macros, such as 'proof' and 'example'.
+%
+% It also sets the bibliographystyle to plainnat; for more information on
+% natbib citation styles, see the natbib documentation, a copy of which
+% is archived at http://www.jmlr.org/format/natbib.pdf
+
+% Available options for package jmlr2e are:
+%
+%   - abbrvbib : use abbrvnat for the bibliography style
+%   - nohyperref : do not load the hyperref package
+%   - preprint : remove JMLR specific information from the template,
+%         useful for example for posting to preprint servers.
+%
+% Example of using the package with custom options:
+%
+% \usepackage[abbrvbib, preprint]{jmlr2e}
+
+\usepackage{jmlr2e}
+
+% Definitions of handy macros can go here
+
+\newcommand{\dataset}{{\cal D}}
+\newcommand{\fracpartial}[2]{\frac{\partial #1}{\partial  #2}}
+
+% Heading arguments are {volume}{year}{pages}{date submitted}{date published}{paper id}{author-full-names}
+
+\usepackage{lastpage}
+% \jmlrheading{23}{2022}{1-\pageref{LastPage}}{1/21; Revised 5/22}{9/22}{21-0000}{Author One and Author Two}
+
+% Short headings should be running head and authors last names
+
+\ShortHeadings{Full-Dataset Over-sampling and Majority-Class Under-sampling Fusion in Unbalanced Datasets}{Cameron Sewell}
+\firstpageno{1}
+
+\begin{document}
+
+\title{Research Proposal: Full-Dataset Over-sampling and Majority-Class Under-sampling Fusion in Unbalanced Datasets}
+
+\author{\name Cameron Sewell \email csewell7@jh.edu \\
+       \addr Johns Hopkins University}
+
+\maketitle
+
+\begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
+Dataset imbalance is a common issue seen in real world scenarios that affect the abilities of machine learning models to properly understand underlying principles 
+about specific data classes. Finding ways to effectively address data imbalance is an ongoing and active field, where many methodologies have been developed to 
+balance datasets in a way that promotes effective classifier training. This paper proposes a new methodology for correcting data imbalance by over-sampling both 
+minority and majority classes with Variational Auto-encoders, while simultaneously under-sampling on the majority dataset to remove noise. The proposed approach 
+to the research puts our method against preexisting methodologies on multiple datasets to determine statistical significance between a classifier’s ability to 
+classify the balanced data. Prior studies are discussed to determine feasible means of conducting these experiments along with what methods have been attempted 
+historically.
+\end{abstract}
+
+\begin{keywords}
+  Data imbalance, Variational Auto-encoder, under-sampling, over-sampling
+\end{keywords}
+
+\section{Introduction}
+In past years, the dilemma of imbalanced datasets has been a problem area of high interest due to its negative impacts on model learning. Due to the prevalence of 
+unbalanced datasets in important fields, techniques have been developed to address data with disproportionate class representation. One method, over-sampling, involves 
+increasing the sample representation of a minority class to have a similar proportion of samples as the majority class. This can be done by repeatedly replicating 
+samples from the minority class or by generating synthetic samples representative of the minority class. Many methods of generating new minority class data samples 
+have been developed over recent years capable of balancing data of widely varying complexity, though the search for new methodologies for effectively balancing data 
+through generative models are still an active field. 
+An alternative method for data balancing is under-sampling, which aims to remove training samples from data sets majority class such that classes have proportionate 
+representation. The implementation of under-sampling can allow for noisy data to be removed, which has been shown to reduce overfitting.
+
+
+\section{Problem Statement}
+Of the popularized techniques for addressing data imbalance, one of the most promising methods for over-sampling, Variational Auto-encoder (VAE) synthetic data generation, 
+has proven to be a highly performant method of over-sampling \citep{wan:17}. One of the problems that we might see from the reliance on VAE synthetic data generation is 
+that certain biases and potential artifacts derived from the stochastic nature of VAEs would only manifest in the minority class training data, which could negatively 
+impact learning. Another consideration for unbalanced data sets is that natural noise will statistically be seen in higher abundance in the majority class when considering 
+a Gaussian prior. While methods for over-sampling and under-sampling have seen successes individually in allowing models to effectively learn unbalanced data sets, studies on 
+the fusion of the two methods in balancing class distributions have not been well explored. The tandem usage of over-sampling and under-sampling may seem contradictory on the 
+surface or rather result in a net-neutral impact on a datasets balancing, however, the order and application of these two methods may result in higher training and testing 
+performance than achievable when using the methods individually. This leads to the question of whether under-sampling and over-sampling can be used together on an unbalanced 
+dataset in such a way that invokes an improvement in classifier performance on the dataset. With this research, we seek to show statistical significance in classification 
+problem performance from over-sampling with VAE synthetic data generated for both the majority and minority classes as well as under-sampling on dataset majority class samples. 
+We aim to see if this method is competitive with state-of-the-art methods of addressing data imbalance, as well as what proportions of over-sampling and under-sampling yield 
+the best results across multiple benchmarks.
+
+
+\section{Proposed Approach}
+For an imbalanced binary class data set $X$, we can separate the data into two sets $X_{maj}$ and $X_{min}$.
+To apply the proposed data balancing technique to multiple problem domains as well as multiple distinct datasets, the following equations will be used to determine the number of samples to
+remove from the majority class as well as add to both classes:
+\begin{equation}
+n_{maj-und} = \lceil p_{und} * (|X_{maj}| - |X_{min}|) \rceil
+\end{equation}
+\begin{equation}
+n_{min-ov} = \lceil p_{ov} * (|X_{maj}| - |X_{min}|) \rceil
+\end{equation}
+\begin{equation}
+n_{maj-ov} = |X_{maj}| - |X_{min}| + n_{min-ov} + n_{maj-und}
+\end{equation}
+where $n_{maj-und}$ is the number sample to under-sample the majority class on, $n_{min-ov}$ is the number of samples to generate for the minority class, and $n_{maj-ov}$ is the number of 
+samples to generate for the majority class. The proportions that we use for under-sampling and over-sampling are such that $p_{und} \in [0,1]$ and $p_{ov} \in [0,1]$ for our experiments.
+
+We plan to apply the proposed technique on multiple datasets including MNIST, Iris, and other balanced open-source datasets such that a variety of data complexity is captured in our experiments.
+In the case that a data set has balanced classes, a specific class will be chosen at random to become the minority class. From the chosen minority class, a proportion of samples will be randomly 
+held aside so that to emulate data imbalance. This will allow for data imbalance to exist during VAE and classifier training but allow for a more comprehensive dataset for testing by using the 
+held aside samples. 
+
+Our baseline will be the unmuted data set so to see the expected upper-bound performance of a classifier network on a dataset. We will use an unbalanced dataset with no balancing methods 
+applied as a lower bound baseline. On the imbalanced data set, we will then compare our methodology against other methodologies such as strict VAE synthetic data generation, Synthetic 
+Minority Over-sampling Technique (SMOTE) (and some of its recent improvements), the Neighbor Cleaning Rule (NCL), and over-sampling with state-of-the-art generative adversarial networks. 
+After data balancing techniques have applied to the unbalanced datasets training split, a classifier network will be trained on the data and tested.
+Metrics such as precision, recall, specificity, F1 score, and p-value will be captured for the experiments conducted. 
+Seeds will be selected at random and recorded for reproducibility for determining training-testing splits, generative network initializations, as well as classifier network initializations. 
+
+
+\begin{figure}[!h]
+  \centering
+  \includegraphics[scale=0.25]{unbalanced_data.png}
+  \includegraphics[scale=0.25]{undersampled_data.png}
+  \includegraphics[scale=0.25]{oversample_data.png}
+  \caption{Process of under-sampling on the majority class and over-sampling on data both classes to acheive equal proportions.}
+\end{figure}
+
+
+\section{Related Work}
+
+Prior research was done by \cite{haluska:22} in developing a benchmark suite of public datasets as well as datasets in the cybersecurity domain. These datasets were tested against 16 
+preprocessing methodologies that apply under-sampling, over-sampling, or both to determine how the different methodologies rank against each other on each dataset and to what degree. 
+Techniques such as Adaptive Synthetic Sampling (ADASYN), Synthetic Minority Over-sampling Technique (SMOTE), and SMOTE variants such as BorderlineSMOTE, SVMSmote, and KMeansSMOTE are 
+used to over-sample minority classes in these experiments, while methods such Tomek Links, Neighborhood Cleaning Rule (NCL), Cluster Centroids, and many forms of Nearest Neighbor 
+were used for under-sampling. The methods were compared after classification using area under partial ROC curve and runtime metrics, and it was found that over-sampling often outperforms
+under-sampling methods, SMOTE and its variants showed the strongest performance, and many of the used methods struggled to outperform baseline classification. These results reveal 
+the possibility of data balancing techniques having a negative impact on classification even when balancing data.
+
+The paper written by \cite{wan:17} presents the idea of using a VAE for generating synthetic data in imbalanced datasets. The authors test the VAE against other over-sampling generative 
+methods such as SMOTE, ADASYN, and SMOTE variations. Experiments use the MNIST dataset containing hand drawn numbers so that image classification can be conducted. The authors compare 
+metrics such as precision, recall, F1 score, G mean, and specific between the proposed method and the methods being compared to, as well as finding the p-score between the proposed
+methods evaluated metrics and ADASYN evaluated metrics to be significantly different. It is found that the proposed method outperforms all other methods on the standard MNIST dataset 
+but shows weaker performance on the MNIST dataset when the sampled learned by the VAE have been transformed in different ways. This may indicate that VAEs have trouble with learning 
+latent values for datasets that contain large amounts of complexity due to transformations, though this also shows that VAEs are still strong synthetic data generators for over-sampling 
+in many data imbalance scenarios.
+
+The proposed usage of Conditional Generative Adversarial Networks (CTGAN) is discussed in the research by \cite{dina:22} in the domain of cybersecurity. The authors compare the performance 
+of a suite of classifiers trained on datasets balanced by CTGAN, balanced by random over-sampling, and imbalanced datasets to determine the effects of the dataset balancing performance. 
+Computer network intrusion detection datasets were used to determine the data balancing methodologies effect on domain relevant data. The CTGAN works with complex data distributions using 
+variational Gaussian mixture models to identify modes for normalization and can be conditioned for generating specific data samples. This greatly assists with generating representative 
+samples for over-sampling minority classes in imbalanced datasets.
+
+Very relevant research conducted by \cite{junsomboon:17} investigated the fusion of over-sampling and under-sampling for imbalanced datasets. The authors apply their research to data in the 
+medical field, where data imbalance can be life threatening. The methodology introduced is the fusion of under-sampling via NCL and over-sampling with SMOTE. This research removed noisy data 
+from the majority class with under-sampling while over-sampling the minority class such that the two data subsets are closely balanced. The authors used imbalanced datasets, datasets balanced 
+by only applying under-sampling with NCL, datasets balanced by only applying over-sampling with SMOTE, and datasets balanced by applying both NCL and SMOTE. Each dataset was used to train a 
+Naive-Bayes classifier, a kNN classifier, and a sequential minimal optimization classifier. From the experiments, the authors found that datasets balanced by a fusion of under-sampling and 
+over-sampling resulted in classifier performance equal-to or better than the other tested methods in all cases but one. This shows the competitiveness of using over-sampling with under-sampling 
+for unbalanced datasets for classification tasks. 
+
+
+
+
+
+
+\label{app:theorem}
+
+
+\vskip 0.2in
+\bibliography{sample}
+
+\end{document}
